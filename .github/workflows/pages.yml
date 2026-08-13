@@ -1,18 +1,10 @@
-name: Build and publish portal
+name: Build portal
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -33,19 +25,13 @@ jobs:
       - name: Build single-file edition
         run: python3 tools/merge.py
 
-      - name: Include single-file edition in the site
+      - name: Bundle outputs
         run: cp dist/COMPLETE.md site/COMPLETE.md
 
-      - uses: actions/upload-pages-artifact@v3
+      # Download the built portal from the run's Artifacts section.
+      # Works on private repos on the free plan — no Pages required.
+      - uses: actions/upload-artifact@v4
         with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: portal
+          path: site/
+          retention-days: 90
